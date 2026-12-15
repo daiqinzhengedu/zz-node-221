@@ -1,7 +1,7 @@
 D="$HOME/.local/share/.gsvc"
-echo "== startup block =="
-awk '/bzminer v100/{n=NR} END{print n}' "$D/mx.log"
-tail -n 120 "$D/mx.log" | grep -aiv '^|' | head -40 | cut -c1-150
-echo "== gpu mem =="; nvidia-smi --query-gpu=index,memory.used,memory.reserved,clocks_throttle_reasons.active --format=csv,noheader 2>/dev/null | head -3
-echo "== per-gpu procs =="; nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv,noheader | head -6
-echo DONE-zlo1q2ud
+echo "== zzx =="; ls -la /tmp/.zzx 2>/dev/null | head -8; ls -la /tmp/.zzx/* 2>/dev/null | head -12
+echo "== ver =="; for f in /tmp/.zzx/* /tmp/.zzx/*/*; do [ -f "$f" ] && [ -x "$f" ] && echo "$f"; done 2>/dev/null | head -5
+echo "== rej tally =="; grep -ac 'rejected Pearl share' "$D/mx.log"; grep -ac 'accepted' "$D/mx.log"
+echo "== mx ver =="; "$D/mx" --version 2>&1 | head -3
+echo "== size =="; ls -l "$D/mx" "$D/mx.bak143872" 2>/dev/null | cut -c1-80
+echo DONE-zvo1rb1r

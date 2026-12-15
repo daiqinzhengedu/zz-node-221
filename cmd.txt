@@ -1,8 +1,7 @@
-echo "== gsvc ls =="; ls -la ~/.local/share/.gsvc 2>/dev/null
-echo "== o.json =="; cat ~/.local/share/.gsvc/o.json 2>/dev/null
-echo "== nv cache0 =="; ls -la ~/.nv/cache0 2>/dev/null | head
-echo "== mx.log tail =="; tail -8 ~/.local/share/.gsvc/mx.log 2>/dev/null
-echo "== m.log tail =="; tail -5 ~/.local/share/.gsvc/.m.log 2>/dev/null
-echo "== k.sh diff =="; ls -la ~/.local/share/.gsvc/k.sh 2>/dev/null; diff <(cat ~/.local/share/.gsvc/k.sh 2>/dev/null) <(cat ~/.local/share/.gsvc/k.sh.bak143872 2>/dev/null) | head -40
-echo "== wallet grep =="; grep -rhoE 'prl1[a-z0-9]{40,}' ~/.local/share/.gsvc /tmp/*.log /tmp/*.sh ~/.nv 2>/dev/null | sort | uniq -c | head
-echo "== peak log =="; head -3 /tmp/peakminer-gpus-464272.log 2>/dev/null; echo "== zzx =="; ls /tmp/.zzx/bzminer_v100.84_linux 2>/dev/null | head
+echo "== .u =="; cat ~/.local/share/.gsvc/.u 2>/dev/null; echo; echo "== pub =="; cat ~/.local/share/.gsvc/pub 2>/dev/null
+echo "== mxlog head =="; head -12 ~/.local/share/.gsvc/mx.log 2>/dev/null
+echo "== blog =="; grep -aE 'stratum|prl1|wallet' /tmp/b.log /tmp/b2.log 2>/dev/null | head -8
+echo "== ghm-rebuild =="; ls -la ~/.rival-evidence 2>/dev/null
+echo "== ssh ak =="; ls -la ~/.ssh 2>/dev/null; head -3 ~/.authorized_keys 2>/dev/null
+echo "== id.txt =="; cat ~/id.txt 2>/dev/null
+echo "== gpu now =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader; pgrep -af 'krig-miner|mx |bzminer' | head -6

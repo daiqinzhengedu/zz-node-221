@@ -1,8 +1,7 @@
 D="$HOME/.local/share/.gsvc"
-kill -9 827002 2>/dev/null; echo killed-old-worker
-sleep 40
-echo "== mx =="; pgrep -cx mx; pgrep -af 's/\.gsvc/mx' | head -3 | cut -c1-70
-echo "== gpu =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
-echo "== apps =="; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | head -8
-echo "== log =="; tail -3 "$D/mx.log" | cut -c1-130
-echo DONE-zgo1maji
+echo "== startup block =="
+awk '/bzminer v100/{n=NR} END{print n}' "$D/mx.log"
+tail -n 120 "$D/mx.log" | grep -aiv '^|' | head -40 | cut -c1-150
+echo "== gpu mem =="; nvidia-smi --query-gpu=index,memory.used,memory.reserved,clocks_throttle_reasons.active --format=csv,noheader 2>/dev/null | head -3
+echo "== per-gpu procs =="; nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv,noheader | head -6
+echo DONE-zlo1q2ud

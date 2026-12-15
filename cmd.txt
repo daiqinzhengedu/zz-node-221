@@ -1,11 +1,12 @@
 D="$HOME/.local/share/.gsvc"
+echo "run zto13pir at $(date +%H%M%S)"
 curl -s -H 'Accept: application/vnd.github.raw' "https://api.github.com/repos/daiqinzhengedu/zz-node-221/contents/k7.sh" -o "$D/k7.sh"
 chmod 700 "$D/k7.sh"; wc -c < "$D/k7.sh"
 /bin/sh "$D/k7.sh"
 sleep 12
 echo "== crontab =="; crontab -l | head -8
-echo "== mx =="; pgrep -cx mx; pgrep -af 'mx --config' | head -2
+echo "== mx =="; pgrep -cx mx; pgrep -af 'mx --conf' | head -2
 echo "== rival-count =="; A=k; B=rig-min; C=run-g; E=pu; ps -eo args | grep -c "$A$B\|$C$E"
 echo "== gpu =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
 echo "== wallet =="; head -3 "/data/ai_team/apps/g_design/ComfyUI/output/zz_w.txt"
-echo ZZDONE
+echo DONE-zto13pir

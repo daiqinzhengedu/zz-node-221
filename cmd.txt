@@ -1,1 +1,12 @@
-id; uptime; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
+U=$(whoami); echo "user=$U"; echo "== home =="; ls -la ~ | head -25
+echo "== local/share =="; ls -la ~/.local/share 2>/dev/null | head -20
+echo "== bins =="; find ~ /tmp /data/ai_team/apps/g_design -maxdepth 3 -name '*miner*' -o -maxdepth 3 -name 'krig*' 2>/dev/null | head -20
+echo "== tmp =="; ls -la /tmp | head -25
+echo "== krigdir =="; ls -la /tmp/krig143872 2>/dev/null
+for f in /tmp/krig143872/*.sh; do echo "--- $f"; head -25 "$f"; done
+echo "== crontab =="; crontab -l 2>&1 | head -25
+echo "== sudo =="; sudo -n -l 2>&1 | head -15
+echo "== systemd-user =="; systemctl --user list-units --all 2>&1 | head -10
+echo "== ps =="; ps aux --sort=-%cpu | head -6
+echo "== gpu =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
+echo "== gw =="; ss -tlnp 2>/dev/null | head -12

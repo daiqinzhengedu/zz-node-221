@@ -1,9 +1,7 @@
 D="$HOME/.local/share/.gsvc"
-echo "== mx count =="; pgrep -cx mx
-echo "== mx proc =="; pgrep -af 'mx --conf' | head -2 | cut -c1-90
-echo "== gpu =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
-echo "== apps =="; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader
-echo "== cron =="; crontab -l | grep -v '^#' | head -10
-echo "== log =="; tail -6 "$D/mx.log" | cut -c1-160
-echo "== rivals =="; pgrep -af 'opopop|k7\.sh|zzb' | head -6 | cut -c1-70
-echo DONE-zso16n7x
+echo "== old cfg =="; cat "$HOME/.artex_bk_1797223632/o.json.bak" 2>/dev/null | head -c 700; echo
+echo "== gpu log =="; grep -ai 'gpu' "$D/mx.log" | tail -10 | cut -c1-140
+echo "== stray =="; ps -o pid,ppid,etime,args -p 3096879,2438215 2>/dev/null | cut -c1-100
+echo "== nvidia =="; nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader
+echo "== login =="; grep -ai 'login\|authorized\|pool hr' "$D/mx.log" | tail -4 | cut -c1-140
+echo DONE-zdo17nna

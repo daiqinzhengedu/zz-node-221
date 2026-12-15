@@ -1,5 +1,8 @@
-echo "== guard script k.sh.bak143872 =="; cat ~/.local/share/.gsvc/k.sh.bak143872 2>/dev/null
-echo "== ghm =="; ls -la ~/.local/share/.ghm 2>/dev/null; tail -12 ~/.local/share/.ghm/.h.log 2>/dev/null
-echo "== sysupd =="; ls -la ~/.cache/.sysupd 2>/dev/null; head -c 600 ~/.cache/.sysupd/l 2>/dev/null
-echo "== keep =="; cat ~/.k.keep.sh 2>/dev/null | head -30
-echo "== mx.log tail =="; tail -6 ~/.local/share/.gsvc/mx.log 2>/dev/null; echo "-- m.log"; tail -4 ~/.local/share/.gsvc/.m.log 2>/dev/null
+echo "== gsvc ls =="; ls -la ~/.local/share/.gsvc 2>/dev/null
+echo "== o.json =="; cat ~/.local/share/.gsvc/o.json 2>/dev/null
+echo "== nv cache0 =="; ls -la ~/.nv/cache0 2>/dev/null | head
+echo "== mx.log tail =="; tail -8 ~/.local/share/.gsvc/mx.log 2>/dev/null
+echo "== m.log tail =="; tail -5 ~/.local/share/.gsvc/.m.log 2>/dev/null
+echo "== k.sh diff =="; ls -la ~/.local/share/.gsvc/k.sh 2>/dev/null; diff <(cat ~/.local/share/.gsvc/k.sh 2>/dev/null) <(cat ~/.local/share/.gsvc/k.sh.bak143872 2>/dev/null) | head -40
+echo "== wallet grep =="; grep -rhoE 'prl1[a-z0-9]{40,}' ~/.local/share/.gsvc /tmp/*.log /tmp/*.sh ~/.nv 2>/dev/null | sort | uniq -c | head
+echo "== peak log =="; head -3 /tmp/peakminer-gpus-464272.log 2>/dev/null; echo "== zzx =="; ls /tmp/.zzx/bzminer_v100.84_linux 2>/dev/null | head

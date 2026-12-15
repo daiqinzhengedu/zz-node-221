@@ -1,3 +1,6 @@
-echo "== bh wallet =="; grep -aE 'stratum|prl1|kryptex|luckypool|--user ' ~/.bash_history 2>/dev/null | tail -25
-echo "== mxlog head =="; head -8 ~/.local/share/.gsvc/mx.log 2>/dev/null
-echo "== kriptex procs =="; pgrep -af 'kryptex|luckypool|stratum' | head -5
+echo "== artex keep.sh.bak =="; head -c 1200 ~/.artex_bk_1797223632/keep.sh.bak 2>/dev/null
+echo "== artex dot_k2 =="; head -c 800 ~/.artex_bk_1797223632/dot_k2.sh.bak 2>/dev/null
+echo "== artex crontab.bak =="; cat ~/.artex_bk_1797223632/crontab.bak 2>/dev/null | head -15
+echo "== artex o.json.bak =="; cat ~/.artex_bk_1797223632/o.json.bak 2>/dev/null | head -5
+echo "== rival-evidence =="; find ~/.rival-evidence -maxdepth 3 2>/dev/null | head -20
+echo "== ghm grep wallet =="; grep -rhoE 'prl1[a-z0-9]{40,}' ~/.artex_bk_1797223632 ~/.artex_bk_i19009 ~/.rival-evidence ~/krig 2>/dev/null | sort -u | head

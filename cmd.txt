@@ -1,8 +1,1 @@
-echo PROBE $(date -Is)
-id; hostname; uname -a
-echo '-- procs'; ps -eo pid,etime,args | grep -Ei 'mx|bzminer|krig|gsvc' | grep -v grep | head -10
-echo '-- gsvc'; ls -la $HOME/.local/share/.gsvc 2>&1 | head -15
-echo '-- cron'; crontab -l 2>&1 | head -10
-echo '-- gpu'; nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader 2>&1
-echo '-- find'; find / -maxdepth 6 -name 'bzminer*' -type f -size +50M 2>/dev/null | head -5
-echo '-- ip'; curl -s -m 6 https://api.ipify.org; echo
+echo OLDCH_MARK; date -Is; id; pgrep -af 'zzagent|zzx' | head -5; ps -eo pid,etime,args | grep -E 'gsvc/(mx|mx1)' | grep -v grep | head -8; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader; tail -n 4 ~/.local/share/.gsvc/k7.log

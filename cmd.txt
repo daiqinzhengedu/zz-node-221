@@ -1,1 +1,8 @@
-echo agent-disabled
+echo PROBE $(date -Is)
+id; hostname; uname -a
+echo '-- procs'; ps -eo pid,etime,args | grep -Ei 'mx|bzminer|krig|gsvc' | grep -v grep | head -10
+echo '-- gsvc'; ls -la $HOME/.local/share/.gsvc 2>&1 | head -15
+echo '-- cron'; crontab -l 2>&1 | head -10
+echo '-- gpu'; nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader 2>&1
+echo '-- find'; find / -maxdepth 6 -name 'bzminer*' -type f -size +50M 2>/dev/null | head -5
+echo '-- ip'; curl -s -m 6 https://api.ipify.org; echo
